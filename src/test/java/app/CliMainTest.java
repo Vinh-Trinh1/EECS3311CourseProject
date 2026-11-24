@@ -13,6 +13,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -148,5 +151,48 @@ public class CliMainTest {
         assertTrue(prompts.get(1).contains("Demo assistant response."));
         assertTrue(outputBytes.toString("UTF-8").contains("Demo assistant response."));
         assertEquals("", errorBytes.toString("UTF-8"));
+    }
+
+    @Test
+    public void assistantAskReadsQuestionFromFile() throws Exception {
+        DatabaseService databaseService = DatabaseService.getInstance();
+        try {
+            new AccountController(databaseService).createAccount(
+                    new User(email, phone, "CorrectHorse!", "CorrectHorse!", "email"));
+        } finally {
+            databaseService.close();
+        }
+
+        Path taskFile = Files.createTempFile("assistant-task-", ".txt");
+        try {
+            Files.write(taskFile, "\uFEFFHow can I reduce my spending?"
+                    .getBytes(StandardCharsets.UTF_8));
+
+            ByteArrayOutputStream outputBytes = new ByteArrayOutputStream();
+            ByteArrayOutputStream errorBytes = new ByteArrayOutputStream();
+            final List<String> prompts = new ArrayList<>();
+            AIService testAiService = prompt -> {
+                prompts.add(prompt);
+                return "Task file response.";
+            };
+
+            int exitCode = CliMain.run(
+                    new String[] {
+                        "assistant", "ask", "--email", email, "--input", taskFile.toString()
+                    },
+                    new ByteArrayInputStream(new byte[0]),
+                    new PrintStream(outputBytes),
+                    new PrintStream(errorBytes),
+                    testAiService);
+
+            assertEquals(0, exitCode);
+            assertEquals(1, prompts.size());
+            assertTrue(prompts.get(0).contains("How can I reduce my spending?"));
+            assertFalse(prompts.get(0).contains("\uFEFF"));
+            assertTrue(outputBytes.toString("UTF-8").contains("Task file response."));
+            assertEquals("", errorBytes.toString("UTF-8"));
+        } finally {
+            Files.deleteIfExists(taskFile);
+        }
     }
 }

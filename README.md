@@ -30,34 +30,61 @@ GUI explicitly, use `mvn exec:java "-Dexec.args=gui"`.
 
 ### CLI
 
-Use the CLI help command to see the available commands:
+Build a self-contained executable JAR from the project root:
 
 ```powershell
-mvn exec:java "-Dexec.args=--help"
+mvn -DskipTests clean package
 ```
 
-Example account commands:
+This creates `target/Agent.jar`, which includes the runtime dependencies and
+starts the same application entry point as the GUI. Run it from the project
+root so it uses the project's `finance.db`. This packaging command skips tests;
+run `mvn clean test` separately when validating the project.
 
 ```powershell
-mvn exec:java "-Dexec.args=account create --email name@example.com --phone +15551234567 --password Secret123 --contact email"
-mvn exec:java "-Dexec.args=account login --identifier name@example.com --password Secret123"
-mvn exec:java "-Dexec.args=account verify --identifier name@example.com --code 123456"
+java -jar target/Agent.jar --help
 ```
 
-Start an interactive CLI session with the finance assistant:
+The supported commands and options are:
 
 ```powershell
-mvn compile exec:java "-Dexec.args=assistant chat --email name@example.com"
+java -jar target/Agent.jar gui
+java -jar target/Agent.jar account create --email name@example.com --phone +15551234567 --password Secret123 --contact email
+java -jar target/Agent.jar account login --identifier name@example.com --password Secret123
+java -jar target/Agent.jar account verify --identifier name@example.com --code 123456
+java -jar target/Agent.jar account status --identifier name@example.com --password Secret123
+java -jar target/Agent.jar assistant chat --email name@example.com
+java -jar target/Agent.jar assistant ask --email name@example.com --input task.txt
 ```
 
-Ask questions about the selected account's recorded finances, then enter
-`exit` or `quit` to end the session. The assistant loads financial context for
-each question and retains recent turns while the CLI session is running. Set
-`OPENAI_API_KEY` or configure `config.properties` before asking questions.
+`account create` requires `--email`, `--phone`, and `--password`; `--contact`
+is optional and defaults to `email`. `account login` and `account status`
+require `--identifier` (an email or phone) and `--password`. `account verify`
+requires `--identifier` and `--code`; `account status` only reports whether
+credentials are valid and does not print account details. The login
+verification code is printed to the application console for local development.
 
-The `status` command checks an email/phone and password; it does not print
-account details. CLI passwords may be saved in shell history or visible to
-other local processes, so prefer the GUI when that is a concern.
+`assistant chat` starts an interactive session; enter `exit` or `quit` to end
+it. `assistant ask` reads one UTF-8 question from `--input` and prints one
+answer. Both assistant commands require an existing account's `--email`, load
+that account's available financial context, and use the configured AI service.
+For example, save a question such as `Summarize my current recorded spending.`
+in `task.txt`, then run:
+
+```powershell
+Set-Content -Path task.txt -Value "Summarize my current recorded spending." -Encoding utf8
+java -jar target/Agent.jar assistant ask --email name@example.com --input task.txt
+```
+
+Set `OPENAI_API_KEY` or configure `config.properties` before asking questions.
+Passwords supplied as command-line options may be saved in shell history or
+visible to other local processes; prefer the GUI when that is a concern.
+
+The [Stage 2 feature documentation](docs/Stage2/feature-documentation.md)
+summarizes each feature's original requirement and implementation, records
+known differences, references screenshots in the Stage 2 report, and identifies
+screenshots that should be replaced or supplemented.
+
 
 ## OpenAI API configuration
 
