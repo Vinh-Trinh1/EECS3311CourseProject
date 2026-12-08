@@ -1,0 +1,12 @@
+DashboardCategories\RecurringAndTrendsTest.class
+AccountCreation\AccountControllerTest$MutableClock.class
+AIIntegration\OpenAIResponsesAPITest.class
+AccountCreation\UserTest.class
+app\CliMainTest.class
+app\EvalSessionTest.class
+AccountCreation\AccountControllerTest.class
+DashboardCategories\DatabaseServiceTest.class
+AccountCreation\AccountControllerTest$1.class
+AccountCreation\PasswordHasherTest.class
+DashboardCategories\DashboardFeaturesTest.class
+FeatureIntegration\AdvancedFeaturesTest.class

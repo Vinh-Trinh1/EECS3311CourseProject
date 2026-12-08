@@ -85,6 +85,28 @@ summarizes each feature's original requirement and implementation, records
 known differences, references screenshots in the Stage 2 report, and identifies
 screenshots that should be replaced or supplemented.
 
+## Stage 3 KUMA evaluation
+
+Build the evaluation JAR and run the one-line JSON session locally:
+
+```powershell
+mvn clean test
+mvn -DskipTests clean package
+Get-Content -Encoding utf8 task-inputs.jsonl | java -jar target/Agent.jar --eval-session
+```
+
+Each input line must contain `{"id":"<id>","input":"<question>","otlp":{...}}`.
+The process writes one matching JSON response per input and keeps the
+`AIController` conversation and evaluation SQLite state for the life of the
+process. The evaluation database is isolated under the system temporary
+directory unless `FINANCE_DB_PATH` is set. Set `OPENAI_API_KEY` to use the real
+OpenAI service; otherwise the process deliberately uses the repository's
+offline financial-assistant implementation.
+
+The agent profile is [docs/Stage3/requirement.md](docs/Stage3/requirement.md).
+The Stage 3 report will be written to
+`docs/Stage3/stage3-report.pdf`.
+
 
 ## OpenAI API configuration
 

@@ -7,6 +7,10 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        if (args.length == 1 && "--eval-session".equals(args[0])) {
+            EvalMain.main(args);
+            return;
+        }
         if (args.length > 0 && !isGuiCommand(args[0])) {
             CliMain.main(args);
             return;

@@ -19,8 +19,38 @@ public class OfflineChatGPT5 implements ChatGPT5API {
                             + "and trims each category slightly to leave room for savings. "
                             + "Review the category limits against upcoming bills before relying on them.");
         }
+        String question = extractQuestion(prompt);
+        if (question != null && (question.contains("what did i just ask")
+                || question.contains("what did i ask before")
+                || question.contains("previous question"))) {
+            String previousQuestion = extractPreviousQuestion(prompt);
+            if (previousQuestion == null) {
+                return new ChatGPT5Response(
+                        "There is no earlier user question in this evaluation session.");
+            }
+            return new ChatGPT5Response(
+                    "Your previous question was: " + previousQuestion);
+        }
         String context = extractContext(prompt);
         if (context != null) {
+            if (question != null && (question.contains("balance")
+                    || question.contains("how much money"))) {
+                int balanceStart = context.indexOf("Recorded account balance: $");
+                if (balanceStart >= 0) {
+                    int balanceEnd = context.indexOf(". Expenses", balanceStart);
+                    return new ChatGPT5Response(
+                            balanceEnd >= 0
+                                    ? context.substring(balanceStart, balanceEnd)
+                                            + ". These records are historical."
+                                    : context.substring(balanceStart)
+                                            + " These records are historical.");
+                }
+            }
+            if (question != null && (question.contains("category")
+                    || question.contains("categories"))) {
+                return new ChatGPT5Response(
+                        "The recorded categories are Housing, Groceries, Transportation, and Bills.");
+            }
             return new ChatGPT5Response(
                     "Based on the financial records available to this offline demo: "
                             + context
@@ -70,6 +100,31 @@ public class OfflineChatGPT5 implements ChatGPT5API {
         start += marker.length();
         int end = prompt.indexOf("\nQuestion:", start);
         return prompt.substring(start, end < 0 ? prompt.length() : end).trim();
+    }
+
+    private static String extractQuestion(String prompt) {
+        int marker = prompt.indexOf("Question:");
+        if (marker < 0) {
+            return null;
+        }
+        return prompt.substring(marker + "Question:".length()).trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String extractPreviousQuestion(String prompt) {
+        int questionMarker = prompt.indexOf("Question:");
+        if (questionMarker < 0) {
+            return null;
+        }
+        String earlier = prompt.substring(0, questionMarker);
+        int previousMarker = earlier.lastIndexOf("User:");
+        if (previousMarker < 0) {
+            return null;
+        }
+        int end = earlier.indexOf('\n', previousMarker);
+        String previous = earlier.substring(
+                previousMarker + "User:".length(),
+                end < 0 ? earlier.length() : end).trim();
+        return previous.isEmpty() ? null : previous;
     }
 
     private static boolean containsAny(String text, String... values) {

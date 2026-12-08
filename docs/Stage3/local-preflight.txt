@@ -1,0 +1,17 @@
+Command:
+docker run --rm -e PREFLIGHT_INPUTS --mount "type=bind,source=<course-demo>/results,target=/results" java-agent-eval:course python preflight.py
+
+PREFLIGHT_INPUTS:
+["What is my account balance?","Which categories have I recorded expenses for?","What did I just ask?"]
+
+Result:
+Preflight: execution PASS; 3 Inputs in one Java session
+
+Local JSONL result:
+{"id":"local-1","output":"Recorded account balance: $4250.50. These records are historical.","telemetry_export_ok":false}
+{"id":"local-2","output":"The recorded categories are Housing, Groceries, Transportation, and Bills.","telemetry_export_ok":false}
+{"id":"local-3","output":"Your previous question was: Which categories have I recorded expenses for?","telemetry_export_ok":false}
+
+Capture limitation:
+Trace spans/models/tools: 0 0 0
+telemetry_export_ok=false
