@@ -1,13 +1,14 @@
-Command:
-docker run --rm -e PREFLIGHT_INPUTS --mount "type=bind,source=<course-demo>/results,target=/results" java-agent-eval:course python preflight.py
+Evidence type: direct local JAR run (not a Docker preflight or hosted KUMA run).
 
 PREFLIGHT_INPUTS:
 ["What is my account balance?","Which categories have I recorded expenses for?","What did I just ask?"]
 
 Result:
-Preflight: execution PASS; 3 Inputs in one Java session
+Execution: PASS; 3 inputs in one Java session.
+Docker: not run.
+Hosted KUMA Judge: not run.
 
-Local JSONL result:
+Recorded JSONL output:
 {"id":"local-1","output":"Recorded account balance: $4250.50. These records are historical.","telemetry_export_ok":false}
 {"id":"local-2","output":"The recorded categories are Housing, Groceries, Transportation, and Bills.","telemetry_export_ok":false}
 {"id":"local-3","output":"Your previous question was: Which categories have I recorded expenses for?","telemetry_export_ok":false}

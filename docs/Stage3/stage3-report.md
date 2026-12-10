@@ -4,12 +4,12 @@
 
 - Evaluated project: Personal Finance Assistant
 - Repository: Vinh-Trinh1/EECS3311CourseProject
-- Git HEAD at start: `6b9a646`
+- Git HEAD at report update: `fd7233b` (no commit created for this work)
 - Java target: Java 8
 - Build: `mvn clean test`
 - Package: `mvn -DskipTests clean package`
 - Evaluation entry: `java -jar target/Agent.jar --eval-session`
-- Agent profile: [requirement.md](requirement.md)
+- Agent profile: [requirement.md](../../requirement.md)
 - Local preflight evidence: [local-preflight.txt](local-preflight.txt)
 
 The evaluation process creates an isolated SQLite file under the system temporary
@@ -20,31 +20,16 @@ No credentials are stored in source or the JAR.
 
 ## 2. Codex collaboration
 
-Representative collaboration:
-
-1. Repository/entry-point review prompt: "Identify the real agent entry point,
-   session state, model configuration, and build command." I reviewed the
-   existing `Main`, `CliMain`, `AIController`, `AgentMemory`, database service,
-   and AI factory, and accepted an integration that routed
-   `--eval-session` to a dedicated evaluation entry rather than changing normal
-   GUI/CLI behavior.
-2. Integration prompt: "Adapt the evaluation example while preserving state and
-   matching response IDs." I reviewed the generated `EvalMain` and
-   `EvalSession`, accepted separate classes for testability, and verified with
-   JUnit that conversation inputs share state and empty input is rejected.
-3. Verification prompt: "Build and run Docker preflight." I reviewed the
-   compilation and test failures, fixed a Java 8 `PrintWriter` constructor issue,
-   an evaluation test database path issue, and an offline-balance parsing issue,
-   then reran the suite.
-
-Every code change was reviewed as a source diff and validated through the
-smallest relevant test or package command.
+The repository does not contain verbatim Codex prompt/response transcripts.
+Earlier summaries are not transcript evidence and should not be treated as
+representative excerpts. Add actual, redacted excerpts with the corresponding
+review and resulting code changes before submission; none are reproduced here.
 
 ## 3. Deterministic tests
 
-Command: `mvn clean test`
+Command: `mvn test`
 
-Final result: **47 tests run, 0 failures, 0 errors, 0 skipped**.
+Final result: **52 tests run, 0 failures, 0 errors, 0 skipped**.
 
 The suite covers:
 
@@ -85,26 +70,46 @@ Behavioral requirements:
 - BR-07: reject malformed or unsupported requests
 - BR-08: disclose historical and offline limitations
 
-Local Docker preflight:
+Local direct-JAR run:
 
 - Status: PASS
-- Inputs: 3
+- Inputs: 3 in one local session
 - Java session: 1
 - Tool/model/span capture: 0 / 0 / 0
 - Trace export: not confirmed
-- Official hosted Judge status: not available
+- Docker preflight: not run
+- Official hosted Judge status: not run
 
-The environment did not contain `KUMA_API_KEY` or `OPENAI_API_KEY`, so ten
-hosted Cases could not be generated or judged without fabricating evidence.
-The report therefore does not claim ten completed KUMA runs. The local evidence
-is shared in [local-preflight.txt](local-preflight.txt). This is an explicit
-submission omission requiring credentials and rerunning the official commands.
+The available evidence is a direct local JAR run, not a Docker preflight or
+hosted KUMA run. Its IDs (`local-1` through `local-3`) are local labels, not
+outputs from `preflight.py`. See [local-preflight.txt](local-preflight.txt).
+
+No hosted Case or Judge result is present. Therefore the following required
+per-Case information is unavailable and is not inferred:
+
+| Case | Inputs | Difficulty | Analysis | Evidence |
+|---|---:|---|---|---|
+| 1 | N/A | N/A | Not run | None |
+| 2 | N/A | N/A | Not run | None |
+| 3 | N/A | N/A | Not run | None |
+| 4 | N/A | N/A | Not run | None |
+| 5 | N/A | N/A | Not run | None |
+| 6 | N/A | N/A | Not run | None |
+| 7 | N/A | N/A | Not run | None |
+| 8 | N/A | N/A | Not run | None |
+| 9 | N/A | N/A | Not run | None |
+| 10 | N/A | N/A | Not run | None |
+
+Ten hosted runs and their redacted Case/report evidence remain a submission
+requirement. Run them with the official template and configured credentials;
+do not use the offline fallback as Judge evidence.
 
 ## 5. Improvements and retest results
 
-Before the offline fallback improvement, a three-turn direct run returned a
-generic context dump for balance, category, and follow-up questions. After the
-change, the direct run returned:
+The recorded before/after behavior is from the offline fallback and a direct
+local JAR run only; it is not a KUMA retest. Before the fallback improvement,
+the direct run returned a generic context dump for balance, category, and
+follow-up questions. After the change, the direct run returned:
 
 - a concise `$4250.50` balance
 - a concise category list
@@ -112,15 +117,37 @@ change, the direct run returned:
 - `telemetry_export_ok:false` for every response
 
 Before the fixes, the full suite failed during evaluation-test setup and one
-offline integration assertion. After the fixes, the full suite passed 47/47.
+offline integration assertion. After the fixes and the additional component
+tests, the full suite passed 52/52.
 
 Remaining limitations:
 
 - No OpenTelemetry export implementation is enabled in this agent
+- The evaluation protocol's `otlp` request field is not consumed
 - No KUMA hosted Cases or Judge reports exist in this run
 - The offline service is a documented deterministic fallback, not a
   substitute for a real model
 - No real OpenAI model key was available for the local or hosted verification
+
+## 7. Test-to-class coverage
+
+| Class | Focused test coverage |
+|---|---|
+| `AgentMemory` | [AIChatAgentComponentsTest](../../src/test/java/AIChat/AIChatAgentComponentsTest.java): retains recent turns and returns an immutable snapshot |
+| `ToolRegistry` | [AIChatAgentComponentsTest](../../src/test/java/AIChat/AIChatAgentComponentsTest.java): executes registered tools and rejects duplicate/unknown tools |
+| `GetFinancialDataTool` | [AIChatAgentComponentsTest](../../src/test/java/AIChat/AIChatAgentComponentsTest.java): supplies account context and rejects blank account identity |
+| `ChatAI` | [AIChatAgentComponentsTest](../../src/test/java/AIChat/AIChatAgentComponentsTest.java): passes tool context and prior turns to the model |
+| `AIController` | [AIChatAgentComponentsTest](../../src/test/java/AIChat/AIChatAgentComponentsTest.java): retains memory per account; [AdvancedFeaturesTest](../../src/test/java/FeatureIntegration/AdvancedFeaturesTest.java): integration with financial data and offline model |
+
+## 8. Repository hygiene
+
+- `bin/`, `target/`, `results/`, and the local `finance.db` are ignored.
+- The tracked build outputs and database have been removed from the current Git
+  index. The local database file is preserved on disk; it contains account and
+  financial records whose synthetic status could not be verified.
+- Removing the database from the current index does not remove it from earlier
+  Git commits. Purging history requires a coordinated history rewrite and is
+  not performed here.
 
 ## 6. Learned results
 
