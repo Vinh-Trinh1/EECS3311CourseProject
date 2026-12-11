@@ -51,8 +51,11 @@ public class FinancialDataFacade {
                 currentMonth.minusMonths(2).atDay(1),
                 LocalDate.now().plusDays(1));
         StringBuilder context = new StringBuilder(getFinancialData(owner).toPromptSummary())
-                .append(". Individual expenses recorded in the last three calendar months "
-                        + "(newest first, up to 50): ");
+                .append(". Itemized transactions from ")
+                .append(currentMonth.minusMonths(2).atDay(1))
+                .append(" through ").append(LocalDate.now())
+                .append(" (newest first, up to 50; these may overlap with the average "
+                        + "summaries above and must not be added together): ");
         if (recentExpenses.isEmpty()) {
             context.append("none recorded");
         } else {

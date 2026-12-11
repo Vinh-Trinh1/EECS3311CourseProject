@@ -173,6 +173,27 @@ public class AdvancedFeaturesTest {
     }
 
     @Test
+    public void financialContextSeparatesMonthlyAveragesFromItemizedTransactions()
+            throws SQLException {
+        databaseService.saveBalance(accountEmail, new BigDecimal("4250.50"));
+        Expense bill = new Expense(
+                new BigDecimal("65.00"), YearMonth.now().minusMonths(1).atDay(10),
+                "Internet bill");
+        bill.assignCategory("Bills");
+        databaseService.saveExpense(accountEmail, bill);
+
+        String context = new FinancialDataFacade(databaseService)
+                .getChatFinancialContext(accountEmail);
+
+        assertTrue(context.contains("Average monthly expenses across the three most recent "
+                + "completed months (category totals divided by 3): Bills $21.67"));
+        assertTrue(context.contains("Itemized transactions from"));
+        assertTrue(context.contains("these may overlap with the average summaries above "
+                + "and must not be added together"));
+        assertTrue(context.contains("Bills, \"Internet bill\" - $65.00"));
+    }
+
+    @Test
     public void chatIncludesTrackedSavingsWhenAskedHowMuchWasSaved()
             throws SQLException, IOException {
         SavingsController savingsController = new SavingsController(

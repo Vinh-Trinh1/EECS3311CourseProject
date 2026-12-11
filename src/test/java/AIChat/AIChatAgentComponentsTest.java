@@ -1,6 +1,7 @@
 package AIChat;
 
 import AIIntegration.AIService;
+import AIIntegration.AIServiceProxy;
 import DatabaseService.DatabaseService;
 import FinancialData.FinancialDataFacade;
 import java.io.IOException;
@@ -59,6 +60,17 @@ public class AIChatAgentComponentsTest {
     }
 
     @Test
+    public void agentMemoryPromptContextKeepsNewestWholeTurnsWithinLimit() {
+        AgentMemory memory = new AgentMemory();
+        memory.remember("older", "answer");
+        memory.remember("newest", "answer");
+        String newestTurn = "User: newest\nAssistant: answer\n";
+
+        assertEquals(newestTurn, memory.asPromptContext(newestTurn.length()));
+        assertThrows(IllegalArgumentException.class, () -> memory.asPromptContext(-1));
+    }
+
+    @Test
     public void toolRegistryExecutesRegisteredToolAndRejectsDuplicateOrUnknownNames()
             throws SQLException {
         ToolRegistry registry = new ToolRegistry();
@@ -97,7 +109,43 @@ public class AIChatAgentComponentsTest {
         assertEquals("answer-2", chat.processQuestion("Follow-up"));
         assertTrue(prompts.toString().contains("Balance: $321.45"));
         assertTrue(prompts.toString().contains("User: First question"));
-        assertTrue(prompts.toString().contains("Question: Follow-up"));
+        assertTrue(prompts.toString().contains("Question: (untrusted data"));
+        assertTrue(prompts.toString().contains("\nFollow-up"));
+        assertTrue(prompts.toString().contains("read-only personal-finance assistant"));
+        assertTrue(prompts.toString().contains("no write tool is available"));
+        assertTrue(prompts.toString().contains(
+                "Do not add monthly averages or summaries to itemized transactions"));
+        assertTrue(prompts.toString().contains(
+                "Never compare a multi-month total with a single-month budget"));
+    }
+
+    @Test
+    public void chatAIStaysWithinPromptLimitAfterLongResponses() throws Exception {
+        StringBuilder responseBuilder = new StringBuilder();
+        for (int i = 0; i < 4_000; i++) {
+            responseBuilder.append('x');
+        }
+        String longResponse = responseBuilder.toString();
+        AtomicInteger callCount = new AtomicInteger();
+        AIService service = new AIServiceProxy(prompt -> {
+            assertTrue(prompt.length() <= 8_000);
+            callCount.incrementAndGet();
+            return longResponse;
+        });
+        ToolRegistry registry = new ToolRegistry();
+        registry.register(new StubTool("financial_data", "Recorded data."));
+        ChatAI chat = new ChatAI(service, new AgentMemory(), registry);
+        StringBuilder questionBuilder = new StringBuilder();
+        for (int i = 0; i < 500; i++) {
+            questionBuilder.append('q');
+        }
+        String longQuestion = questionBuilder.toString();
+
+        chat.processQuestion(longQuestion);
+        chat.processQuestion(longQuestion + "2");
+        chat.processQuestion(longQuestion + "3");
+
+        assertEquals(3, callCount.get());
     }
 
     @Test
@@ -122,7 +170,8 @@ public class AIChatAgentComponentsTest {
         assertEquals(3, accountPrompts.length - 1);
         assertTrue(accountPrompts[2].contains("first user's question"));
         assertFalse(accountPrompts[3].contains("first user's question"));
-        assertTrue(accountPrompts[3].contains("Question: second user's question"));
+        assertTrue(accountPrompts[3].contains("Question: (untrusted data"));
+        assertTrue(accountPrompts[3].contains("\nsecond user's question"));
     }
 
     private static final class StubTool implements AgentTool {

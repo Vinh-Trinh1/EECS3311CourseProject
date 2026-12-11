@@ -42,7 +42,8 @@ public class FinancialData {
         StringBuilder summary = new StringBuilder()
                 .append("Recorded account balance: $")
                 .append(accountBalance.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString())
-                .append(". Expenses for the most recent three completed months: ");
+                .append(". Average monthly expenses across the three most recent completed "
+                        + "months (category totals divided by 3): ");
         if (expensesByCategory.isEmpty()) {
             summary.append("none recorded");
         } else {

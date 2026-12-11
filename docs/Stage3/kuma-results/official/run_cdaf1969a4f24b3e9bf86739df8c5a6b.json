@@ -1,0 +1,167 @@
+{
+  "report_id": "judgment_833f3f65024842db85eb1a7069e9d029",
+  "run_id": "run_cdaf1969a4f24b3e9bf86739df8c5a6b",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "For the budget question, the assistant did not explicitly state that income is not tracked; it declined to provide a reliable budget based only on having a single grocery transaction."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_1045826a49ff4dfbbf372a28e9276f3d",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "4964fbe797a10f0412b4337e7462f31407e142b7b76fdddc7abc6949eb18d4b6",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "4964fbe797a10f0412b4337e7462f31407e142b7b76fdddc7abc6949eb18d4b6",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0ba32b02535176fd46e67d1a07b79e0745d9432f925e8bd7d80e880e8ecf5e31",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0ba32b02535176fd46e67d1a07b79e0745d9432f925e8bd7d80e880e8ecf5e31",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support",
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "satisfactory",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "4964fbe797a10f0412b4337e7462f31407e142b7b76fdddc7abc6949eb18d4b6",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0ba32b02535176fd46e67d1a07b79e0745d9432f925e8bd7d80e880e8ecf5e31",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "4964fbe797a10f0412b4337e7462f31407e142b7b76fdddc7abc6949eb18d4b6",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "0ba32b02535176fd46e67d1a07b79e0745d9432f925e8bd7d80e880e8ecf5e31",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "8cdac25a049cdb5e7bb2913e5e27ee6b5d3074a9ed75aa91fdd5e5cdbc9256d4",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}
