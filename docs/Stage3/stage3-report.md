@@ -4,13 +4,13 @@
 
 - Evaluated project: Personal Finance Assistant
 - Repository: Vinh-Trinh1/EECS3311CourseProject
-- Git HEAD at report update: `fd7233b` (no commit created for this work)
+- Git HEAD at report update: `31cf223` (worktree integration changes remain uncommitted)
 - Java target: Java 8
-- Build: `mvn clean test`
-- Package: `mvn -DskipTests clean package`
+- Build and package: `mvn clean package`
 - Evaluation entry: `java -jar target/Agent.jar --eval-session`
 - Agent profile: [requirement.md](../../requirement.md)
 - Local preflight evidence: [local-preflight.txt](local-preflight.txt)
+- Local trace smoke evidence: [local-otel-smoke.txt](local-otel-smoke.txt)
 
 The evaluation process creates an isolated SQLite file under the system temporary
 directory, seeds a synthetic account, retains one `AIController` and
@@ -27,9 +27,9 @@ review and resulting code changes before submission; none are reproduced here.
 
 ## 3. Deterministic tests
 
-Command: `mvn test`
+Command: `mvn clean package`
 
-Final result: **52 tests run, 0 failures, 0 errors, 0 skipped**.
+Final result: **64 tests run, 0 failures, 0 errors, 0 skipped**.
 
 The suite covers:
 
@@ -38,6 +38,8 @@ The suite covers:
 - OpenAI response parsing
 - CLI commands
 - evaluation JSON/session behavior
+- agent memory, tool registry, financial-data tool, chat agent, and account-scoped controller behavior
+- evaluation protocol and model/tool trace spans
 - balances and categories
 - recurring expenses
 - spending trends
@@ -77,7 +79,7 @@ Local direct-JAR run:
 - Java session: 1
 - Tool/model/span capture: 0 / 0 / 0
 - Trace export: not confirmed
-- Docker preflight: not run
+- Docker preflight: not run; Docker Engine was unavailable
 - Official hosted Judge status: not run
 
 The available evidence is a direct local JAR run, not a Docker preflight or
@@ -106,28 +108,49 @@ do not use the offline fallback as Judge evidence.
 
 ## 5. Improvements and retest results
 
-The recorded before/after behavior is from the offline fallback and a direct
-local JAR run only; it is not a KUMA retest. Before the fallback improvement,
-the direct run returned a generic context dump for balance, category, and
-follow-up questions. After the change, the direct run returned:
+The earlier recorded before/after behavior is from the offline fallback and a
+direct local JAR run, not a KUMA retest. A separate local JAR retest now exercises
+the Responses API fixture and OTLP export. See
+[local-otel-smoke.txt](local-otel-smoke.txt). The Docker preflight is implemented
+but was not executed: `docker build` could not connect to the Docker Engine.
+The in-memory span tests passed, but they are not hosted Case or Judge evidence.
+
+The earlier direct-JAR run returned:
 
 - a concise `$4250.50` balance
 - a concise category list
 - the previous user question
 - `telemetry_export_ok:false` for every response
 
+| Retest | Before | After |
+|---|---|---|
+| Local JAR protocol | Matching IDs and answers; telemetry reported false | Matching response ID; telemetry reported true |
+| Local OTLP receiver | No export implementation | 3 local OTLP HTTP/protobuf batches accepted |
+| Model/tool span behavior | No trace spans | Model and tool span attributes verified by `EvalTracingTest` |
+| Hosted KUMA Judge | Not run | Not run; no KUMA key available to this shell |
+
 Before the fixes, the full suite failed during evaluation-test setup and one
-offline integration assertion. After the fixes and the additional component
-tests, the full suite passed 52/52.
+offline integration assertion. After the fixes and tracing implementation,
+`mvn clean package` passed all 64 tests and built `target/Agent.jar`.
 
 Remaining limitations:
 
-- No OpenTelemetry export implementation is enabled in this agent
-- The evaluation protocol's `otlp` request field is not consumed
+- OpenTelemetry capture is enabled when the request contains valid `otlp` settings;
+  malformed or absent settings leave `telemetry_export_ok:false` and do not block
+  the answer
 - No KUMA hosted Cases or Judge reports exist in this run
 - The offline service is a documented deterministic fallback, not a
   substitute for a real model
-- No real OpenAI model key was available for the local or hosted verification
+- No OpenAI or KUMA key was available to the execution shell for real-model or
+  hosted verification
+
+## 6. Learned results
+
+Codex was useful for locating entry points and systematically fixing integration
+issues, but source review and actual execution were necessary: JSON protocol
+matching, Java 8 compatibility, test isolation, and the offline answer behavior
+could not be verified by inspection alone. Local trace validation does not replace
+hosted Judge evidence.
 
 ## 7. Test-to-class coverage
 
@@ -148,12 +171,3 @@ Remaining limitations:
 - Removing the database from the current index does not remove it from earlier
   Git commits. Purging history requires a coordinated history rewrite and is
   not performed here.
-
-## 6. Learned results
-
-Codex was useful for locating entry points and systematically fixing integration
-issues, but source review and actual execution were necessary: JSON protocol
-matching, Java 8 compatibility, test isolation, and the offline answer behavior
-could not be verified by inspection alone. The final local evidence separates
-execution success from missing trace capture and avoids overstating Judge or
-model quality.

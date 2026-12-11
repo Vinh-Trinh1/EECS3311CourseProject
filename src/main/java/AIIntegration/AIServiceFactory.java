@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
+import java.util.function.UnaryOperator;
 
 public final class AIServiceFactory {
     private static final String DEFAULT_MODEL = "gpt-4.1-mini";
@@ -15,6 +16,11 @@ public final class AIServiceFactory {
     }
 
     public static AIService createDefaultService() {
+        return createDefaultService(UnaryOperator.<ChatGPT5API>identity());
+    }
+
+    /** Creates the default service, letting callers decorate the raw model API (e.g. tracing). */
+    public static AIService createDefaultService(UnaryOperator<ChatGPT5API> decorator) {
         Properties configuration = loadConfiguration();
         String apiKey = setting(
                 "OPENAI_API_KEY", configuration.getProperty("openai.api.key"));
@@ -24,7 +30,7 @@ public final class AIServiceFactory {
             model = DEFAULT_MODEL;
         }
         return new AIServiceProxy(new ChatGPTAdapter(
-                new OpenAIResponsesAPI(apiKey, model)));
+                decorator.apply(new OpenAIResponsesAPI(apiKey, model))));
     }
 
     private static Properties loadConfiguration() {

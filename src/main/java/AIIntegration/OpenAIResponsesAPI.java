@@ -40,6 +40,10 @@ public final class OpenAIResponsesAPI implements ChatGPT5API {
         this.endpoint = endpoint;
     }
 
+    public String getModel() {
+        return model;
+    }
+
     @Override
     public ChatGPT5Response chatCompletion(String prompt) throws IOException {
         if (prompt == null || prompt.trim().isEmpty()) {
@@ -95,8 +99,25 @@ public final class OpenAIResponsesAPI implements ChatGPT5API {
     }
 
     private static URL createDefaultEndpoint() {
+        return createEndpoint(System.getenv("OPENAI_BASE_URL"));
+    }
+
+    static URL createEndpoint(String baseUrl) {
+        String configured = baseUrl == null ? "" : baseUrl.trim();
+        if (configured.isEmpty()) {
+            configured = DEFAULT_ENDPOINT;
+        } else {
+            while (configured.endsWith("/")) {
+                configured = configured.substring(0, configured.length() - 1);
+            }
+            if (!configured.endsWith("/responses")) {
+                configured += configured.endsWith("/v1")
+                        ? "/responses"
+                        : "/v1/responses";
+            }
+        }
         try {
-            return new URL(DEFAULT_ENDPOINT);
+            return new URL(configured);
         } catch (java.net.MalformedURLException exception) {
             throw new IllegalStateException("Invalid OpenAI API endpoint.", exception);
         }

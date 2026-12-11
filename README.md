@@ -87,26 +87,67 @@ screenshots that should be replaced or supplemented.
 
 ## Stage 3 KUMA evaluation
 
-Build the evaluation JAR and run the one-line JSON session locally:
+The agent profile is [requirement.md](requirement.md) (repository root, because the
+Docker build copies it). Do not commit API keys; pass them from your terminal only.
 
-```powershell
-mvn clean test
-mvn -DskipTests clean package
-Get-Content -Encoding utf8 task-inputs.jsonl | java -jar target/Agent.jar --eval-session
+### 1. Build and test
+
+```bash
+mvn clean test                       # unit + integration tests
+mvn -DskipTests clean package        # builds target/Agent.jar
+cp target/Agent.jar my-agent.jar     # PowerShell: Copy-Item target/Agent.jar my-agent.jar
+mkdir -p results                     # PowerShell: New-Item -ItemType Directory results -Force
+docker build -t java-agent-eval:course .
 ```
 
-Each input line must contain `{"id":"<id>","input":"<question>","otlp":{...}}`.
-The process writes one matching JSON response per input and keeps the
-`AIController` conversation and evaluation SQLite state for the life of the
-process. The evaluation database is isolated under the system temporary
-directory unless `FINANCE_DB_PATH` is set. Set `OPENAI_API_KEY` to use the real
-OpenAI service; otherwise the process deliberately uses the repository's
-offline financial-assistant implementation.
+`java -jar my-agent.jar --eval-session` reads one JSON line per Input
+(`{"id","input","otlp":{...}}`) and writes one line
+(`{"id","output","telemetry_export_ok"}`). One `AIController` (with its memory) and one
+seeded evaluation database live for the whole session, so follow-up questions work.
+Model calls and the `financial_data` tool execution are exported as OpenTelemetry
+spans to the per-Input `otlp` endpoint; `telemetry_export_ok` is `true` only when the
+export was confirmed.
 
-The agent profile is [docs/Stage3/requirement.md](docs/Stage3/requirement.md).
-The Stage 3 report will be written to
-`docs/Stage3/stage3-report.pdf`.
+### 2. Local preflight (no KUMA key, no hosted Judge)
 
+Set your own questions; include a follow-up to exercise conversation state. To
+verify OTLP export without a real model key, set `PREFLIGHT_MOCK_MODEL=1`; the
+loopback fixture uses the Responses API and its canned reply is not model-quality
+or KUMA Judge evidence. For an actual model call, provide `OPENAI_API_KEY` instead.
+
+```bash
+export PREFLIGHT_INPUTS='["What is my account balance?","How much did I spend on groceries?","What did I just ask?"]'
+docker run --rm -e PREFLIGHT_INPUTS -e PREFLIGHT_MOCK_MODEL=1 \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  java-agent-eval:course python preflight.py
+```
+
+For a real OpenAI smoke test, replace `PREFLIGHT_MOCK_MODEL=1` with
+`-e OPENAI_API_KEY -e EVAL_REQUIRE_OPENAI` after exporting `OPENAI_API_KEY`.
+Expected last line: `Preflight: execution PASS; 3 Inputs in one Java session`.
+Trace output should show model and tool spans. Neither preflight mode is a hosted
+KUMA Case or Judge result.
+
+### 3. Official evaluation (uses KUMA credits)
+
+Confirm the Strategy Group coordinate in `requirement.md` exists first
+(`kuma strategies list --output catalog.json`, see KUMA-Guide.pdf section 4). Then run
+one Case per invocation, ten times (or use `scripts/run-official-cases.sh` /
+`scripts/run-official-cases.ps1`):
+
+```bash
+read -rsp 'KUMA API key: ' KUMA_API_KEY; echo; export KUMA_API_KEY
+export KUMA_MAX_STEPS=3
+docker run --rm -e KUMA_API_KEY -e OPENAI_API_KEY -e EVAL_REQUIRE_OPENAI -e KUMA_MAX_STEPS \
+  --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course
+unset KUMA_API_KEY
+```
+
+Each successful run prints `Run state: report_ready` and writes
+`results/run_<id>-case.json`, `results/run_<id>.json` and `results/.kuma/`. The ten
+Cases are counted by distinct run ID. Copy them into `docs/Stage3/kuma-results/`
+after redaction (see [docs/Stage3/README.md](docs/Stage3/README.md)). `results/` itself
+is git-ignored.
 
 ## OpenAI API configuration
 

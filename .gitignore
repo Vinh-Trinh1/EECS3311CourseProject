@@ -3,3 +3,5 @@
 /target/
 /results/
 /finance.db
+/my-agent.jar
+__pycache__/

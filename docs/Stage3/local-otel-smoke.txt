@@ -1,0 +1,22 @@
+Local OTLP smoke test (not Docker or hosted KUMA evidence)
+
+Command:
+  java -jar my-agent.jar --eval-session
+
+Model:
+  Loopback Responses API fixture; no real OpenAI request
+
+Input:
+  1 synthetic balance question in one Java process
+
+Result:
+  Response ID matched.
+  telemetry_export_ok: true
+  Local OTLP receiver accepted 3 HTTP/protobuf trace batches.
+  The local receiver used a placeholder authorization value; no real token was used.
+
+Interpretation:
+  This verifies the Java Responses API integration, request-level OTLP settings,
+  and exporter delivery to a local receiver. It is not a Docker preflight,
+  hosted KUMA Case, Judge result, or evidence of real-model answer quality.
+  Model and tool span attributes are also covered by EvalTracingTest.

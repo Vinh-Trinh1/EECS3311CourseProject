@@ -21,6 +21,16 @@ import com.sun.net.httpserver.HttpServer;
 
 public class OpenAIResponsesAPITest {
     @Test
+    public void resolvesConfiguredBaseUrlToResponsesEndpoint() {
+        assertEquals(
+                "http://127.0.0.1:8000/v1/responses",
+                OpenAIResponsesAPI.createEndpoint("http://127.0.0.1:8000").toString());
+        assertEquals(
+                "http://127.0.0.1:8000/v1/responses",
+                OpenAIResponsesAPI.createEndpoint("http://127.0.0.1:8000/v1/").toString());
+    }
+
+    @Test
     public void sendsResponsesRequestAndExtractsOutputText() throws Exception {
         final AtomicReference<String> authorization = new AtomicReference<>();
         final AtomicReference<String> requestBody = new AtomicReference<>();
