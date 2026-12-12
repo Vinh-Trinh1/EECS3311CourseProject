@@ -5,7 +5,7 @@
 - Evaluated project: Personal Finance Assistant
 - Repository: Vinh-Trinh1/EECS3311CourseProject
 - Git HEAD at task start: `64dd3fc`
-- Final submission commit: `3acd1e69f378e51a3c0708e4f72afe3bdc6a2229`
+- Final submission commit: `d206ffa`
 - Java target: Java 8
 - Build and package: `mvn clean package`
 - Evaluation entry: `java -jar target/Agent.jar --eval-session`
