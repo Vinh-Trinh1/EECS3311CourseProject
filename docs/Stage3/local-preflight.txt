@@ -1,7 +1,7 @@
 ﻿Image: java-agent-eval:course (rebuilt after prompt hardening, bounded history, and period-aware expense context).
 OPENAI_API_KEY loaded from ignored config.properties; value intentionally not recorded.
 ## Docker mock preflight
-Command: docker run --rm -e PREFLIGHT_MOCK_MODEL=1 --mount "type=bind,source=C:\Users\vinht\EECS3311\EECS3311CourseProject\results,target=/results" java-agent-eval:course python preflight.py
+Command: docker run --rm -e PREFLIGHT_MOCK_MODEL=1 --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course python preflight.py
 Exit code: 0
 SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation
@@ -17,7 +17,7 @@ Trace reasons: ['trace_attribute_not_allowlisted']
 Redacted or partial Evidence is not complete capture.
 Preflight: execution PASS; 3 Inputs in one Java session
 ## Docker real-model preflight
-Command: docker run --rm -e OPENAI_API_KEY -e EVAL_REQUIRE_OPENAI=1 --mount "type=bind,source=C:\Users\vinht\EECS3311\EECS3311CourseProject\results,target=/results" java-agent-eval:course python preflight.py
+Command: docker run --rm -e OPENAI_API_KEY -e EVAL_REQUIRE_OPENAI=1 --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:course python preflight.py
 Exit code: 0
 SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation

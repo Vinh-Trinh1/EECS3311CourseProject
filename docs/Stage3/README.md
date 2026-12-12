@@ -8,6 +8,9 @@
   official Cases.
 - The ten official Case/report pairs and 30 step submissions are preserved in
   `kuma-results/official/`.
+- The first ten-Case batch was interrupted by a KUMA service error after four
+  reports. No run IDs or redacted reports from that pre-change batch could be
+  recovered, so it is excluded and not represented in the official totals.
 
 ## Evidence checklist before pushing
 
